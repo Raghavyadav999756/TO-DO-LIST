@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pro To-Do App</title>
+
+<style>
+:root {
+    --bg: #667eea;
+    --card: rgba(255,255,255,0.15);
+    --text: white;
+}
+
+.dark {
+    --bg: #1e1e2f;
+    --card: rgba(0,0,0,0.4);
+    --text: #eee;
+}
+
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: Arial;
+}
+
+body {
+    background: linear-gradient(135deg,var(--bg),#764ba2);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    color: var(--text);
+    transition:0.3s;
+}
+
+.container {
+    width:95%;
+    max-width:420px;
+    background: var(--card);
+    backdrop-filter: blur(12px);
+    padding:20px;
+    border-radius:15px;
+}
+
+h1 {
+    text-align:center;
+    margin-bottom:10px;
+}
+
+.top-bar {
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:10px;
+}
+
+button {
+    padding:8px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    background:#ff7eb3;
+    color:white;
+}
+
+button:hover {
+    background:#ff4f91;
+}
+
+input, select {
+    padding:8px;
+    border-radius:6px;
+    border:none;
+    width:100%;
+}
+
+.row {
+    display:flex;
+    gap:8px;
+    margin-bottom:8px;
+}
+
+.progress {
+    height:8px;
+    background:#ddd;
+    border-radius:5px;
+    margin:10px 0;
+}
+
+.bar {
+    height:100%;
+    background:limegreen;
+    width:0%;
+    border-radius:5px;
+}
+
+ul {
+    list-style:none;
+    max-height:260px;
+    overflow:auto;
+}
+
+li {
+    background: rgba(255,255,255,0.2);
+    padding:10px;
+    margin-bottom:8px;
+    border-radius:8px;
+}
+
+.high { border-left:5px solid red; }
+.medium { border-left:5px solid orange; }
+.low { border-left:5px solid green; }
+
+.completed {
+    text-decoration:line-through;
+    opacity:0.6;
+}
+
+.small {
+    font-size:12px;
+    opacity:0.8;
+}
+
+footer {
+    position: fixed;
+    bottom: 8px;
+    width: 100%;
+    text-align: center;
+    font-size: 12px;
+    color: white;
+    opacity: 0.7;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="top-bar">
+        <h3>🚀 Pro To-Do</h3>
+        <button onclick="toggleTheme()">🌙</button>
+    </div>
+
+    <div class="row">
+        <input id="task" placeholder="Enter task">
+        <button onclick="addTask()">Add</button>
+    </div>
+
+    <div class="row">
+        <input type="date" id="date">
+        <select id="priority">
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+        </select>
+    </div>
+
+    <div class="progress">
+        <div class="bar" id="bar"></div>
+    </div>
+
+    <ul id="list"></ul>
+
+</div>
+
+<footer>
+    © 2026 Raghav Yadav. All rights reserved.
+</footer>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function save(){
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function sort(){
+    tasks.sort((a,b)=>{
+        if(!a.date) return 1;
+        if(!b.date) return -1;
+        return new Date(a.date) - new Date(b.date);
+    });
+}
+
+function render(){
+    list.innerHTML="";
+    let done = 0;
+
+    tasks.forEach((t,i)=>{
+        if(t.done) done++;
+
+        let li=document.createElement("li");
+        li.className = t.priority + (t.done ? " completed":"");
+
+        li.innerHTML=`
+            <div onclick="toggle(${i})">${t.text}</div>
+            <div class="small">📅 ${t.date || "No date"} | ⭐ ${t.priority}</div>
+            <button onclick="del(${i})">Delete</button>
+        `;
+
+        list.appendChild(li);
+    });
+
+    bar.style.width = tasks.length ? (done/tasks.length*100)+"%" : "0%";
+}
+
+function add(){
+    if(!task.value.trim()) return;
+
+    tasks.push({
+        text: task.value,
+        date: date.value,
+        priority: priority.value,
+        done:false
+    });
+
+    sort();
+    save();
+    render();
+
+    task.value="";
+    date.value="";
+}
+
+function toggle(i){
+    tasks[i].done=!tasks[i].done;
+    save();
+    render();
+}
+
+function del(i){
+    tasks.splice(i,1);
+    save();
+    render();
+}
+
+function toggleTheme(){
+    document.body.classList.toggle("dark");
+}
+
+render();
+</script>
+
+</body>
+</html>
